@@ -852,8 +852,8 @@ export function DashboardClient({
       )}
 
       {checkInSession && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-navy/60 p-4 backdrop-blur-sm" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCheckInSession(null); }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="checkin-title" className="min-w-0 max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl sm:p-7">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-navy/60 p-3 backdrop-blur-sm sm:p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCheckInSession(null); }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="checkin-title" className="box-border min-w-0 max-h-[88dvh] w-full max-w-[calc(100vw-1.5rem)] overflow-x-hidden overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl sm:max-w-lg sm:p-7">
             <div className="flex items-start justify-between">
               <span className="grid h-11 w-11 place-items-center rounded-xl bg-indigo/10 text-indigo"><Radio size={20} /></span>
               <button onClick={() => setCheckInSession(null)} aria-label="Close check-in dialog" className="shrink-0 rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-navy"><X size={18} /></button>
@@ -868,8 +868,8 @@ export function DashboardClient({
         </div>
       )}
       {submitModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-navy/60 p-4 backdrop-blur-sm" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSubmitModalOpen(false); }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="submission-title" className="min-w-0 max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl sm:p-7">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-navy/60 p-3 backdrop-blur-sm sm:p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSubmitModalOpen(false); }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="submission-title" className="box-border min-w-0 max-h-[88dvh] w-full max-w-[calc(100vw-1.5rem)] overflow-x-hidden overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl sm:max-w-lg sm:p-7">
             <div className="flex items-start justify-between">
               <span className="grid h-11 w-11 place-items-center rounded-xl bg-indigo/10 text-indigo"><BookOpenCheck size={20} /></span>
               <button onClick={() => setSubmitModalOpen(false)} aria-label="Close submission dialog" className="shrink-0 rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-navy"><X size={18} /></button>
@@ -984,8 +984,8 @@ export function DashboardClient({
               <Field label="Ends at"><input required type="datetime-local" value={sessionForm.endsAt} onChange={(event) => setSessionForm({ ...sessionForm, endsAt: event.target.value })} /></Field>
             </div>
             <Field label="Check-in code">
-              <div className="flex gap-2">
-                <input required maxLength={6} value={sessionForm.checkinCode} onChange={(event) => setSessionForm({ ...sessionForm, checkinCode: event.target.value.toUpperCase() })} placeholder="CF-842" />
+              <div className="flex flex-wrap gap-2">
+                <input required maxLength={6} value={sessionForm.checkinCode} onChange={(event) => setSessionForm({ ...sessionForm, checkinCode: event.target.value.toUpperCase() })} placeholder="CF-842" className="min-w-0 flex-1 basis-40" />
                 <button type="button" onClick={() => setSessionForm({ ...sessionForm, checkinCode: `CF-${Math.floor(100 + Math.random() * 900)}` })} className="shrink-0 rounded-lg border border-border px-3 text-xs font-bold text-indigo">Generate code</button>
               </div>
             </Field>
@@ -1378,8 +1378,8 @@ function Modal({
   children: React.ReactNode;
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-navy/60 p-4 backdrop-blur-sm" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <section role="dialog" aria-modal="true" className="min-w-0 max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl sm:p-7">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-navy/60 p-3 backdrop-blur-sm sm:p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <section role="dialog" aria-modal="true" className="box-border min-w-0 max-h-[88dvh] w-full max-w-[calc(100vw-1.5rem)] overflow-x-hidden overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl sm:max-w-lg sm:p-7">
         <div className="flex items-start justify-between">
           <span className="grid h-11 w-11 place-items-center rounded-xl bg-indigo/10 text-indigo">{icon}</span>
           <button type="button" onClick={onClose} aria-label={`Close ${title}`} className="shrink-0 rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-navy"><X size={18} /></button>

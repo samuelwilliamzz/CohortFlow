@@ -165,9 +165,9 @@ export function DashboardHeader({
               id={alertsDialogId}
               role="dialog"
               aria-label="Recent alerts"
-              className="fixed inset-x-3 top-[76px] z-30 max-h-[75vh] overflow-y-auto rounded-xl border border-border bg-white shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:max-h-[75vh] sm:w-96 sm:max-w-sm"
+              className="fixed inset-x-3 top-16 z-50 flex max-h-[75dvh] flex-col overflow-hidden rounded-xl border border-border bg-white shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:w-96 sm:max-w-sm"
             >
-              <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+              <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-4 py-3">
                 <div>
                   <p className="text-sm font-bold text-navy">Alerts</p>
                   <p className="mt-0.5 text-[10px] text-slate-400">{unreadAlerts.length} unread</p>
@@ -184,7 +184,7 @@ export function DashboardHeader({
                   <p className="mt-1 text-[11px] text-slate-400">You&apos;re all caught up.</p>
                 </div>
               ) : (
-                <div className="p-1.5">
+                <div className="min-h-0 flex-1 overflow-y-auto p-1.5">
                   {unreadAlerts.map((alert) => (
                     <button
                       key={alert.id}
