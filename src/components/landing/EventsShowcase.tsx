@@ -77,8 +77,8 @@ export function EventsShowcase({ events }: { events: EventShowcaseItem[] }) {
       </section>
 
       {activeEvent && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-navy/95 p-4 backdrop-blur-sm" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setActiveEvent(null); }}>
-          <section role="dialog" aria-modal="true" aria-label={activeEvent.title} className="relative w-full max-w-5xl overflow-hidden rounded-[28px] border border-white/10 bg-navy-elevated shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-navy/95 p-3 backdrop-blur-sm sm:p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setActiveEvent(null); }}>
+          <section role="dialog" aria-modal="true" aria-label={activeEvent.title} className="relative box-border min-w-0 max-h-[88dvh] w-full max-w-[calc(100vw-1.5rem)] overflow-x-hidden overflow-y-auto rounded-[28px] border border-white/10 bg-navy-elevated shadow-2xl sm:max-w-5xl">
             <button type="button" onClick={() => setActiveEvent(null)} aria-label="Close event gallery" className="absolute right-4 top-4 z-20 grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-navy/70 text-white hover:bg-navy"><X size={18} /></button>
             <div className="grid lg:grid-cols-[1fr_260px]">
               <div className="relative aspect-[4/3] w-full bg-navy">

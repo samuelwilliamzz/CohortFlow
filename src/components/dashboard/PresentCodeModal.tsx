@@ -36,13 +36,13 @@ export function PresentCodeModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-navy/95 p-4 text-white backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-navy/95 p-3 text-white backdrop-blur-sm sm:p-4"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <section role="dialog" aria-modal="true" aria-labelledby="present-code-title" className="relative w-full max-w-4xl overflow-hidden rounded-[28px] border border-white/10 bg-navy-elevated shadow-2xl">
+      <section role="dialog" aria-modal="true" aria-labelledby="present-code-title" className="relative box-border min-w-0 max-h-[88dvh] w-full max-w-[calc(100vw-1.5rem)] overflow-x-hidden overflow-y-auto rounded-[28px] border border-white/10 bg-navy-elevated shadow-2xl sm:max-w-4xl">
         <button type="button" onClick={onClose} aria-label="Close presentation" className="absolute right-5 top-5 z-10 grid h-10 w-10 place-items-center rounded-full border border-white/10 text-slate-300 transition hover:bg-white/10 hover:text-white">
           <X size={20} />
         </button>
