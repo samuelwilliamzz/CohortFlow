@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import {
   ArrowUpRight,
@@ -14,9 +14,12 @@ import {
   Clock3,
   Copy,
   Download,
+  Eye,
   MoreHorizontal,
+  Pencil,
   Plus,
   Radio,
+  Square,
   UsersRound,
   X,
   Layers3,
@@ -234,19 +237,20 @@ export function DashboardClient({
     }
   }
 
-  async function copySessionInvite(session: CohortSession) {
-    if (!session.sessionCode) {
+  async function copySessionInvite(session: CohortSession, revealedCode?: string) {
+    const sessionCode = session.sessionCode ?? revealedCode;
+    if (!sessionCode) {
       showToast("Reveal a session code before copying the invite.", "error");
       return;
     }
     const checkInUrl = typeof window === "undefined"
       ? ""
-      : `${window.location.origin}/dashboard?checkin=${encodeURIComponent(session.sessionCode)}&session=${encodeURIComponent(session.id)}`;
+      : `${window.location.origin}/dashboard?checkin=${encodeURIComponent(sessionCode)}&session=${encodeURIComponent(session.id)}`;
     const lines = [
       `Join ${session.title}`,
       `Track: ${session.track}`,
       session.streamUrl ? `Live stream: ${session.streamUrl}` : null,
-      `Check-in code: ${session.sessionCode}`,
+      `Check-in code: ${sessionCode}`,
       `Open check-in: ${checkInUrl}`,
     ].filter(Boolean);
     try {
@@ -469,6 +473,7 @@ export function DashboardClient({
   }
 
   async function handleToggleSessionLive(session: CohortSession) {
+    if (session.isLive && !window.confirm("End this live session?")) return;
     const result = await toggleSessionLive(session.id, !session.isLive);
     showToast(result.message, result.success ? "success" : "error");
     if (result.success) router.refresh();
@@ -665,7 +670,7 @@ export function DashboardClient({
                 setEditingStreamUrl(session.streamUrl ?? "");
               }}
               onPresent={() => setPresentingSession(session)}
-              onCopyInvite={() => void copySessionInvite(session)}
+              onCopyInvite={() => void copySessionInvite(session, revealedCodes[session.id])}
             />
           ))}
         </div>
@@ -1119,71 +1124,134 @@ function SessionRow({
 }) {
   const isLive = session.status === "live";
   const isFinished = session.status === "completed";
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuContainerRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const menuId = `session-actions-${session.id}`;
+  const canManage = role === "Organizer" || role === "Facilitator";
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    function handlePointerDown(event: PointerEvent) {
+      if (!menuContainerRef.current?.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOpen]);
+
+  function runMenuAction(action: () => void) {
+    setMenuOpen(false);
+    action();
+  }
+
   return (
-    <article className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:px-6">
-      <div className="flex shrink-0 items-center gap-3 sm:w-[116px]">
-        <span className={`h-2 w-2 rounded-full ${isLive ? "animate-pulse bg-rose-500" : isFinished ? "bg-slate-300" : "bg-sky-400"}`} />
-        <span className="text-xs font-bold text-slate-600">{session.time}</span>
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-sm font-bold text-navy">{session.title}</h3>
-          <span className={`rounded-full px-2 py-1 text-[9px] font-extrabold tracking-wide ${statusStyles[session.status]}`}>{session.status === "live" ? "LIVE NOW" : session.status.toUpperCase()}</span>
-        </div>
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400">
-          <span className={`rounded-full px-2 py-0.5 font-bold ${trackColors[session.track]}`}>{session.track}</span>
-          <span>{session.facilitator}</span><span>·</span><span>{session.room}</span>
-        </div>
-      </div>
-      {isLive ? (
-        role === "Participant" && isCheckedIn ? (
-          <span className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-50 px-3.5 py-2.5 text-xs font-bold text-emerald-700"><CheckCircle2 size={14} /> Checked in</span>
-        ) : role === "Participant" ? (
-          <button onClick={onCheckIn} className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-indigo-hover"><Check size={14} /> Active Class Check-In</button>
-        ) : (
-          <div className="flex items-center gap-2">
-            <span className="rounded-lg bg-slate-50 px-3 py-2 text-xs font-extrabold tracking-wide text-navy">{session.sessionCode ?? revealedCode ?? "Reveal & copy"}</span>
-            <button onClick={onCopy} aria-label={`Copy session code ${session.sessionCode}`} className="rounded-lg border border-border p-2 text-slate-500 hover:bg-slate-50 hover:text-indigo"><Copy size={15} /></button>
+    <article className="flex flex-col gap-3 px-5 py-4 sm:px-6">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 items-center gap-2">
+            <h3 className="truncate text-sm font-bold text-navy">{session.title}</h3>
+            <span className={`shrink-0 rounded-full px-2 py-1 text-[9px] font-extrabold tracking-wide ${statusStyles[session.status]}`}>{session.status === "live" ? "LIVE NOW" : session.status.toUpperCase()}</span>
           </div>
-        )
-      ) : (
-        <div className="flex items-center gap-2 text-xs text-slate-400">{isFinished ? <CheckCircle2 size={15} className="text-slate-300" /> : <Clock3 size={15} />}<span>{isFinished ? "Session ended" : "Starts soon"}</span></div>
-      )}
-      {(role === "Organizer" || role === "Facilitator") && (
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={onPresent} className="inline-flex items-center gap-2 rounded-lg bg-navy px-3 py-2 text-xs font-bold text-white hover:bg-navy-elevated">
-            Present Code
-          </button>
-          <button type="button" onClick={onCopyInvite} className="inline-flex items-center gap-2 rounded-lg border border-indigo/20 bg-indigo/10 px-3 py-2 text-xs font-bold text-indigo hover:bg-indigo/15">
-            <Copy size={13} /> Copy Invite
-          </button>
-          {session.streamUrl && (
-            <a href={session.streamUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-indigo/20 bg-indigo/10 px-3 py-2 text-xs font-bold text-indigo hover:bg-indigo/15">
-              Join Live Stream <ArrowUpRight size={13} />
-            </a>
-          )}
-          <button type="button" onClick={onEditStream} className="rounded-lg border border-border px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">
-            Edit Stream Link
-          </button>
-          <button
-            type="button"
-            onClick={onToggleLive}
-            className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition ${
-              session.isLive
-                ? "bg-rose-50 text-rose-700 hover:bg-rose-100"
-                : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-            }`}
-          >
-            <span className={`h-2 w-2 rounded-full ${session.isLive ? "bg-rose-500" : "bg-emerald-500"}`} />
-            {session.isLive ? "End Live" : "Go Live"}
-          </button>
+          <div className="mt-1.5 flex min-w-0 items-center gap-x-2 whitespace-nowrap text-[11px] text-slate-400">
+            <span>{session.time}</span>
+            <span aria-hidden="true">·</span>
+            <span className="truncate">{session.track}</span>
+            <span aria-hidden="true">·</span>
+            <span className="truncate">{session.facilitator}</span>
+          </div>
         </div>
-      )}
-      {role === "Participant" && session.streamUrl && (
-        <a href={session.streamUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-lg border border-indigo/20 bg-indigo/10 px-3 py-2.5 text-xs font-bold text-indigo hover:bg-indigo/15">
-          Join Live Stream <ArrowUpRight size={14} />
-        </a>
-      )}
+        {canManage && (
+          <div ref={menuContainerRef} className="relative shrink-0">
+            <button
+              ref={menuButtonRef}
+              type="button"
+              aria-label={`Actions for ${session.title}`}
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              aria-controls={menuId}
+              onClick={() => setMenuOpen((open) => !open)}
+              className="grid h-11 w-11 place-items-center rounded-lg border border-transparent text-slate-500 hover:border-border hover:bg-slate-50 hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo/30"
+            >
+              <MoreHorizontal size={18} />
+            </button>
+            {menuOpen && (
+              <div id={menuId} role="menu" aria-label={`Actions for ${session.title}`} className="absolute right-0 z-20 mt-1 w-56 rounded-xl border border-border bg-white p-1.5 shadow-xl">
+                <button type="button" role="menuitem" onClick={() => runMenuAction(onCopy)} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-xs font-bold text-slate-700 hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none">
+                  <Eye size={15} className="text-slate-400" />
+                  <span className="flex-1">Reveal code</span>
+                  {revealedCode && <span className="font-mono text-[10px] font-bold text-indigo">{revealedCode}</span>}
+                </button>
+                <button type="button" role="menuitem" onClick={() => runMenuAction(onCopyInvite)} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-xs font-bold text-slate-700 hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none">
+                  <Copy size={15} className="text-slate-400" />
+                  Copy invite
+                </button>
+                <button type="button" role="menuitem" onClick={() => runMenuAction(onPresent)} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-xs font-bold text-slate-700 hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none">
+                  <Radio size={15} className="text-slate-400" />
+                  Present code
+                </button>
+                <button type="button" role="menuitem" onClick={() => runMenuAction(onEditStream)} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-xs font-bold text-slate-700 hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none">
+                  <Pencil size={15} className="text-slate-400" />
+                  Edit stream link
+                </button>
+                {session.isLive && (
+                  <button type="button" role="menuitem" onClick={() => runMenuAction(onToggleLive)} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-xs font-bold text-rose-700 hover:bg-rose-50 focus-visible:bg-rose-50 focus-visible:outline-none">
+                    <Square size={15} />
+                    End live
+                  </button>
+                )}
+                {!session.isLive && (
+                  <button type="button" role="menuitem" onClick={() => runMenuAction(onToggleLive)} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-xs font-bold text-emerald-700 hover:bg-emerald-50 focus-visible:bg-emerald-50 focus-visible:outline-none">
+                    <Radio size={15} />
+                    Go live
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {role === "Participant" && isLive && (
+          <>
+            {isCheckedIn ? (
+              <span className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-50 px-3.5 py-2.5 text-xs font-bold text-emerald-700"><CheckCircle2 size={14} /> Checked in</span>
+            ) : (
+              <button type="button" onClick={onCheckIn} className="inline-flex items-center justify-center gap-2 rounded-lg border border-indigo/20 bg-indigo/10 px-3.5 py-2.5 text-xs font-bold text-indigo transition hover:bg-indigo/15"><Check size={14} /> Active class check-in</button>
+            )}
+            {session.streamUrl && (
+              <a href={session.streamUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo px-3.5 py-2.5 text-xs font-bold text-white hover:bg-indigo-hover">
+                Join live stream <ArrowUpRight size={14} />
+              </a>
+            )}
+          </>
+        )}
+        {canManage && isLive && session.streamUrl && (
+          <a href={session.streamUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo px-3.5 py-2.5 text-xs font-bold text-white hover:bg-indigo-hover">
+            Join live stream <ArrowUpRight size={14} />
+          </a>
+        )}
+        {!isLive && (
+          <div className="flex items-center gap-2 text-xs text-slate-400">
+            {isFinished ? <CheckCircle2 size={15} className="text-slate-300" /> : <Clock3 size={15} />}
+            <span>{isFinished ? "Session ended" : "Starts soon"}</span>
+          </div>
+        )}
+      </div>
     </article>
   );
 }
