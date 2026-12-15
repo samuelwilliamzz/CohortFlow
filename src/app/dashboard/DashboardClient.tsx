@@ -25,7 +25,7 @@ import {
   Layers3,
 } from "lucide-react";
 import type { CohortSession, ParticipantReadiness, TrackCategory } from "@/data/types";
-import type { DashboardData, DashboardSubmission } from "@/data/dashboardTypes";
+import type { DashboardAlert, DashboardData, DashboardSubmission } from "@/data/dashboardTypes";
 import { useRole } from "@/components/dashboard/RoleContext";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -211,6 +211,37 @@ export function DashboardClient({
     ? Math.round(participantRows.reduce((total, participant) => total + participant.attendance, 0) / participantRows.length)
     : 0;
   const approvedDeliverables = participantRows.reduce((total, participant) => total + participant.deliverablesApproved, 0);
+  const dashboardAlerts = useMemo<DashboardAlert[]>(() => {
+    const sessionAlerts = sessionRows
+      .filter((session) => session.status === "live" || session.status === "completed")
+      .map((session) => ({
+        id: `session:${session.id}:${session.status}`,
+        title: session.status === "live" ? "Session is live" : "Session completed",
+        context: `${session.title} · ${session.track}`,
+        status: session.status === "live" ? "Live now" : session.time || "Completed",
+        targetSection: "sessions" as const,
+      }));
+    const submissionAlerts = submissionRows
+      .filter((submission) => submission.status === "approved")
+      .map((submission) => ({
+        id: `submission:${submission.id}:approved`,
+        title: "Deliverable approved",
+        context: `${submission.moduleName} · ${submission.participantName}`,
+        status: "Approved",
+        targetSection: "submissions" as const,
+      }));
+    const readinessAlerts = participantRows
+      .filter((participant) => isReady(participant))
+      .map((participant) => ({
+        id: `participant:${participant.id}:ready`,
+        title: "Exam readiness reached",
+        context: `${participant.name} · ${participant.trackName ?? participant.track}`,
+        status: "Exam ready",
+        targetSection: "readiness" as const,
+      }));
+
+    return [...sessionAlerts, ...submissionAlerts, ...readinessAlerts].slice(0, 8);
+  }, [participantRows, sessionRows, submissionRows]);
 
   function showToast(text: string, kind: ToastMessage["kind"] = "success") {
     setToast({ text, kind });
@@ -576,6 +607,7 @@ export function DashboardClient({
       cohorts={data.cohorts}
       activeCohortId={data.activeCohortId}
       cohortTitle={data.cohortTitle}
+      alerts={dashboardAlerts}
     />
     <main className="mx-auto max-w-[1500px] px-5 py-7 sm:px-8 sm:py-9">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -638,7 +670,7 @@ export function DashboardClient({
         </section>
       )}
 
-      <section id="sessions" className="mt-8 rounded-2xl border border-border bg-white shadow-soft">
+      <section id="sessions" tabIndex={-1} className="mt-8 rounded-2xl border border-border bg-white shadow-soft">
         <div className="flex flex-col justify-between gap-3 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:px-6">
           <div>
             <div className="flex items-center gap-2"><h2 className="text-base font-extrabold text-navy">Live &amp; Upcoming Sessions</h2><span className="h-2 w-2 animate-pulse rounded-full bg-rose-500" /></div>
@@ -676,7 +708,7 @@ export function DashboardClient({
         </div>
       </section>
 
-      <section id="readiness" className="mt-8 overflow-hidden rounded-2xl border border-border bg-white shadow-soft">
+      <section id="readiness" tabIndex={-1} className="mt-8 overflow-hidden rounded-2xl border border-border bg-white shadow-soft">
         <div className="flex flex-col justify-between gap-4 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:px-6">
           <div>
             <div className="flex items-center gap-2"><h2 className="text-base font-extrabold text-navy">Participant Readiness</h2><span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">{participantRows.length} learners</span></div>
@@ -704,12 +736,12 @@ export function DashboardClient({
       </section>
 
       {submissionRows.length === 0 ? (
-        <section className="mt-8 rounded-2xl border border-border bg-white px-6 py-10 text-center shadow-soft">
+        <section id="submissions" tabIndex={-1} className="mt-8 rounded-2xl border border-border bg-white px-6 py-10 text-center shadow-soft">
           <p className="text-sm font-bold text-navy">No deliverable submissions</p>
           <p className="mt-1 text-xs text-slate-400">Submitted work will appear here for review.</p>
         </section>
       ) : (
-        <section className="mt-8 rounded-2xl border border-border bg-white shadow-soft">
+        <section id="submissions" tabIndex={-1} className="mt-8 rounded-2xl border border-border bg-white shadow-soft">
           <div className="border-b border-slate-100 px-5 py-5 sm:px-6">
             <h2 className="text-base font-extrabold text-navy">Deliverable Submissions</h2>
             <p className="mt-1 text-xs text-slate-400">Review submitted work and share feedback.</p>

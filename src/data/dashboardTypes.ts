@@ -16,6 +16,14 @@ export interface DashboardData {
   books: BookCollectionItem[];
 }
 
+export interface DashboardAlert {
+  id: string;
+  title: string;
+  context: string;
+  status: string;
+  targetSection: "sessions" | "readiness" | "submissions";
+}
+
 export interface EventHighlight {
   id: string;
   title: string;
