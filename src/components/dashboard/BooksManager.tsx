@@ -136,15 +136,15 @@ export function BooksManager({ initialBooks }: { initialBooks: BookCollectionIte
       : 0;
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-      <div className="flex items-center justify-between">
-        <div>
+    <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
           <h3 className="text-lg font-bold text-[#0B102E]">Books & Resources Collection</h3>
           <p className="text-sm text-slate-500">
             Upload a compressed cover thumbnail and link to publish books on the home page.
           </p>
         </div>
-        <span className="rounded-full bg-[#5B50EC]/10 px-3 py-1 text-xs font-semibold text-[#5B50EC]">
+        <span className="w-fit shrink-0 rounded-full bg-[#5B50EC]/10 px-3 py-1 text-xs font-semibold text-[#5B50EC]">
           {books.length} Published
         </span>
       </div>
@@ -212,14 +212,14 @@ export function BooksManager({ initialBooks }: { initialBooks: BookCollectionIte
             Cover Thumbnail (Auto-compressed to WebP) *
           </label>
           <div className="mt-1 flex flex-col gap-3 rounded-xl border border-dashed border-slate-300 bg-[#F8F9FC] p-4 sm:flex-row sm:items-center sm:justify-between">
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[#0B102E] shadow-sm ring-1 ring-slate-200 hover:bg-slate-50">
+            <label className="inline-flex max-w-full cursor-pointer items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[#0B102E] shadow-sm ring-1 ring-slate-200 hover:bg-slate-50">
               <ImagePlus className="h-4 w-4 text-[#5B50EC]" />
               Choose Thumbnail Image
               <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
             </label>
 
             {metrics && (
-              <div className="text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg">
+              <div className="break-words rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700">
                 Optimized: {formatBytes(metrics.original)} →{" "}
                 <strong>{formatBytes(metrics.compressed)}</strong> ({savingsPct}% smaller)
               </div>
@@ -250,7 +250,7 @@ export function BooksManager({ initialBooks }: { initialBooks: BookCollectionIte
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#5B50EC] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4A3FD8] disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#5B50EC] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4A3FD8] disabled:opacity-60 sm:w-auto"
           >
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
             {submitting ? "Uploading..." : "Publish Book to Home Page"}
@@ -263,7 +263,7 @@ export function BooksManager({ initialBooks }: { initialBooks: BookCollectionIte
           {books.map((book) => (
             <div
               key={book.id}
-              className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 p-3"
+              className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-slate-200/80 p-3"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <img
@@ -287,7 +287,7 @@ export function BooksManager({ initialBooks }: { initialBooks: BookCollectionIte
                 type="button"
                 onClick={() => handleDelete(book)}
                 title="Remove book"
-                className="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                className="shrink-0 rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
               >
                 <Trash2 className="h-4 w-4" />
               </button>

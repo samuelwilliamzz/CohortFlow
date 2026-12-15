@@ -12,9 +12,9 @@ export default async function DashboardLayout({
   const role = await getDashboardRole();
   return (
     <RoleProvider initialRole={role}>
-      <div className="min-h-screen bg-canvas">
+      <div className="min-h-screen min-w-0 overflow-x-clip bg-canvas">
         <Sidebar />
-        <div className="lg:pl-[260px]">
+        <div className="min-w-0 lg:pl-[260px]">
           {children}
         </div>
       </div>
