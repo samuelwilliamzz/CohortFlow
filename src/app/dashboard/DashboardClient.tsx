@@ -609,16 +609,16 @@ export function DashboardClient({
       cohortTitle={data.cohortTitle}
       alerts={dashboardAlerts}
     />
-    <main className="mx-auto max-w-[1500px] px-5 py-7 sm:px-8 sm:py-9">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
+    <main className="mx-auto min-w-0 max-w-[1500px] px-4 py-7 sm:px-8 sm:py-9">
+      <div className="flex min-w-0 flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div className="min-w-0">
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-400">
             <span>Workspace</span><span>/</span><span className="text-slate-600">Overview</span>
           </div>
           <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">Cohort overview <span aria-hidden="true">✦</span></h1>
           <p className="mt-1 text-sm text-slate-500">{data.cohortTitle} · Here’s what’s happening today.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button className="inline-flex items-center gap-2 rounded-xl border border-border bg-white px-3.5 py-2.5 text-xs font-bold text-slate-600 shadow-sm hover:border-slate-300"><CalendarDays size={15} /> Nov 19, 2026 <ChevronDown size={14} /></button>
           {role === "Organizer" && <button onClick={() => setCohortModalOpen(true)} className="inline-flex items-center gap-2 rounded-xl border border-indigo/20 bg-indigo/10 px-4 py-2.5 text-xs font-bold text-indigo shadow-sm transition hover:bg-indigo/15"><Plus size={16} /> New Cohort</button>}
           {role === "Organizer" && <button onClick={() => setGalleryModalOpen(true)} className="inline-flex items-center gap-2 rounded-xl border border-border bg-white px-4 py-2.5 text-xs font-bold text-slate-600 shadow-sm transition hover:border-indigo/30 hover:text-indigo"><Plus size={16} /> Event Gallery</button>}
@@ -634,7 +634,7 @@ export function DashboardClient({
       </section>
 
       {role === "Participant" && data.tracks.length > 0 && (
-        <section className="mt-8 rounded-2xl border border-indigo/15 bg-white p-5 shadow-soft sm:p-6">
+        <section className="mt-8 min-w-0 rounded-2xl border border-indigo/15 bg-white p-5 shadow-soft sm:p-6">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-indigo">Choose your learning path</span>
@@ -670,7 +670,7 @@ export function DashboardClient({
         </section>
       )}
 
-      <section id="sessions" tabIndex={-1} className="mt-8 rounded-2xl border border-border bg-white shadow-soft">
+      <section id="sessions" tabIndex={-1} className="mt-8 min-w-0 rounded-2xl border border-border bg-white shadow-soft">
         <div className="flex flex-col justify-between gap-3 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:px-6">
           <div>
             <div className="flex items-center gap-2"><h2 className="text-base font-extrabold text-navy">Live &amp; Upcoming Sessions</h2><span className="h-2 w-2 animate-pulse rounded-full bg-rose-500" /></div>
@@ -708,7 +708,7 @@ export function DashboardClient({
         </div>
       </section>
 
-      <section id="readiness" tabIndex={-1} className="mt-8 overflow-hidden rounded-2xl border border-border bg-white shadow-soft">
+      <section id="readiness" tabIndex={-1} className="mt-8 min-w-0 overflow-hidden rounded-2xl border border-border bg-white shadow-soft">
         <div className="flex flex-col justify-between gap-4 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:px-6">
           <div>
             <div className="flex items-center gap-2"><h2 className="text-base font-extrabold text-navy">Participant Readiness</h2><span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">{participantRows.length} learners</span></div>
@@ -762,7 +762,7 @@ export function DashboardClient({
                 <span className={`w-fit rounded-full px-2.5 py-1 text-[10px] font-bold ${submission.status === "approved" ? "bg-emerald-50 text-emerald-700" : submission.status === "needs_revision" ? "bg-amber-50 text-amber-700" : "bg-sky-50 text-sky-700"}`}>{submission.status.replace("_", " ")}</span>
                 {role !== "Participant" && submission.status !== "approved" && (
                   <div className="flex gap-2">
-                    <div className="w-56">
+                    <div className="w-full sm:w-56">
                       <input
                         value={reviewFeedback[submission.id] ?? ""}
                         onChange={(event) => setReviewFeedback((current) => ({ ...current, [submission.id]: event.target.value }))}
@@ -782,7 +782,7 @@ export function DashboardClient({
         </section>
       )}
 
-      <section className="mt-8 rounded-2xl border border-border bg-white p-5 shadow-soft sm:p-6">
+      <section className="mt-8 min-w-0 rounded-2xl border border-border bg-white p-5 shadow-soft sm:p-6">
         <div>
           <h2 className="text-base font-extrabold text-navy">Event Highlights &amp; Photo Gallery</h2>
           <p className="mt-1 text-xs text-slate-400">Photos and moments from the active cohort.</p>
@@ -1117,7 +1117,7 @@ function KpiCard({
   color: string;
 }) {
   return (
-    <article className="rounded-2xl border border-border bg-white p-5 shadow-soft">
+    <article className="min-w-0 rounded-2xl border border-border bg-white p-5 shadow-soft">
       <div className="flex items-center justify-between">
         <span className="text-xs font-bold text-slate-500">{label}</span>
         <span className={`grid h-9 w-9 place-items-center rounded-xl ${color}`}><Icon size={17} /></span>

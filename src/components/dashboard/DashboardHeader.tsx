@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, ChevronDown, Search } from "lucide-react";
+import { Bell, ChevronDown, Menu, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { DashboardAlert, DashboardCohort } from "@/data/dashboardTypes";
 import { useRole } from "./RoleContext";
@@ -122,9 +122,12 @@ export function DashboardHeader({
   }
 
   return (
-    <header className="sticky top-0 z-10 flex min-h-[72px] items-center justify-between gap-4 border-b border-border bg-white/95 px-5 backdrop-blur sm:px-8">
-      <label className="flex min-w-0 items-center gap-2 rounded-xl border border-border bg-white px-3 py-2.5 sm:min-w-[290px]">
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-indigo/10 text-indigo"><Search size={16} /></span>
+    <header className="sticky top-0 z-10 flex min-h-[72px] min-w-0 items-center gap-2 border-b border-border bg-white/95 px-3 sm:px-8 lg:gap-4">
+      <button type="button" aria-label="Open navigation" onClick={() => window.dispatchEvent(new Event("cohortflow:open-mobile-navigation"))} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-slate-500 hover:bg-slate-50 hover:text-navy lg:hidden">
+        <Menu size={20} />
+      </button>
+      <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-border bg-white px-2.5 py-2.5 sm:min-w-[290px] sm:max-w-[360px] sm:px-3">
+        <span className="hidden h-8 w-8 shrink-0 place-items-center rounded-lg bg-indigo/10 text-indigo sm:grid"><Search size={16} /></span>
         <select
           aria-label="Active cohort"
           value={activeCohortId ?? ""}
@@ -142,7 +145,7 @@ export function DashboardHeader({
         </select>
         <ChevronDown size={15} className="shrink-0 text-slate-400" />
       </label>
-      <div className="flex shrink-0 items-center gap-3 sm:gap-5">
+      <div className="flex shrink-0 items-center gap-1 sm:gap-5">
         <div ref={alertsContainerRef} className="relative">
           <button
             ref={alertsButtonRef}
@@ -162,7 +165,7 @@ export function DashboardHeader({
               id={alertsDialogId}
               role="dialog"
               aria-label="Recent alerts"
-              className="absolute right-0 top-full z-30 mt-2 w-[calc(100vw-2.5rem)] max-w-sm overflow-hidden rounded-xl border border-border bg-white shadow-xl"
+              className="fixed inset-x-3 top-[76px] z-30 max-h-[75vh] overflow-y-auto rounded-xl border border-border bg-white shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:max-h-[75vh] sm:w-96 sm:max-w-sm"
             >
               <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
                 <div>
@@ -181,7 +184,7 @@ export function DashboardHeader({
                   <p className="mt-1 text-[11px] text-slate-400">You&apos;re all caught up.</p>
                 </div>
               ) : (
-                <div className="max-h-[min(22rem,calc(100vh-7rem))] overflow-y-auto p-1.5">
+                <div className="p-1.5">
                   {unreadAlerts.map((alert) => (
                     <button
                       key={alert.id}
@@ -192,7 +195,7 @@ export function DashboardHeader({
                       <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-indigo" />
                       <span className="min-w-0 flex-1">
                         <span className="block text-xs font-bold text-navy">{alert.title}</span>
-                        <span className="mt-1 block truncate text-[11px] text-slate-500">{alert.context}</span>
+                        <span className="mt-1 block break-words text-[11px] text-slate-500">{alert.context}</span>
                         <span className="mt-1 block text-[10px] font-semibold text-slate-400">{alert.status}</span>
                       </span>
                     </button>
@@ -204,7 +207,7 @@ export function DashboardHeader({
         </div>
         <div className="hidden h-8 w-px bg-slate-200 sm:block" />
         <span className="hidden rounded-full bg-indigo/10 px-3 py-1.5 text-xs font-bold text-indigo sm:inline-flex">{role} view</span>
-        <Link href="/dashboard/profile" className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition hover:bg-slate-50">
+        <Link href="/dashboard/profile" className="hidden items-center gap-2.5 rounded-lg px-2 py-1.5 transition hover:bg-slate-50 lg:flex">
           <span className="grid h-9 w-9 place-items-center rounded-full bg-indigo/10 text-xs font-extrabold text-indigo">{profileInitials || "?"}</span>
           <div className="hidden sm:block"><p className="text-xs font-bold text-navy">{profileName || "CohortFlow user"}</p><p className="text-[10px] text-slate-400">{role}</p></div>
           <ChevronDown size={14} className="hidden text-slate-400 sm:block" />
