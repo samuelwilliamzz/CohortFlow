@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Award, CheckCircle2, Copy, Printer, Search, X } from "lucide-react";
+import { ArrowLeft, Award, CheckCircle2, Copy, Printer, Search, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
@@ -19,6 +20,7 @@ export default function CertificatePage({
 }: {
   params: Promise<{ code: string }>;
 }) {
+  const router = useRouter();
   const [code, setCode] = useState("");
   const [certificate, setCertificate] = useState<PublicCertificate | null>(null);
   const [loading, setLoading] = useState(true);
@@ -55,6 +57,15 @@ export default function CertificatePage({
     }
   }
 
+  function goBack() {
+    const referrerOrigin = document.referrer ? new URL(document.referrer).origin : "";
+    if (document.referrer && referrerOrigin === window.location.origin) {
+      router.back();
+      return;
+    }
+    router.push("/dashboard");
+  }
+
   if (loading) {
     return <main className="grid min-h-screen place-items-center bg-canvas text-sm font-bold text-slate-500">Loading credential…</main>;
   }
@@ -79,20 +90,25 @@ export default function CertificatePage({
 
   return (
     <main className="min-h-screen bg-canvas print:bg-white">
-      <header className="border-b border-border bg-white px-5 py-4 print:hidden sm:px-8">
-        <div className="mx-auto flex max-w-6xl items-center justify-between">
-          <Link href="/dashboard" className="flex items-center gap-2.5 text-navy">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-indigo text-sm font-extrabold text-white">C</span>
-            <span className="text-lg font-bold tracking-tight">Cohort<span className="text-indigo">Flow</span></span>
-          </Link>
-          <div className="flex gap-2">
+      <header className="border-b border-border bg-white px-4 py-4 print:hidden sm:px-8">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <button type="button" onClick={goBack} className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-border px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50">
+              <ArrowLeft size={15} /> Back
+            </button>
+            <Link href="/dashboard" className="flex min-w-0 items-center gap-2 text-navy">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-indigo text-sm font-extrabold text-white">C</span>
+              <span className="hidden text-lg font-bold tracking-tight sm:inline">Cohort<span className="text-indigo">Flow</span></span>
+            </Link>
+          </div>
+          <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => void copyVerificationUrl()} className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50"><Copy size={15} /> <span className="hidden sm:inline">Copy Verification URL</span></button>
             <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl bg-indigo px-3 py-2.5 text-xs font-bold text-white hover:bg-indigo-hover"><Printer size={15} /> <span className="hidden sm:inline">Download / Print</span></button>
           </div>
         </div>
       </header>
-      <section className="px-4 py-8 print:p-0 sm:px-8 sm:py-12">
-        <article className="certificate relative mx-auto aspect-[1.414/1] w-full max-w-5xl overflow-hidden border-[8px] border-navy bg-white p-5 text-navy shadow-soft print:h-[calc(100vh-0mm)] print:w-[297mm] print:max-w-none print:border-[5px] print:shadow-none sm:p-10">
+      <section className="px-3 py-6 print:p-0 sm:px-8 sm:py-12">
+        <article className="certificate relative mx-auto min-h-[480px] w-full max-w-5xl overflow-hidden border-[6px] border-navy bg-white p-5 text-navy shadow-soft sm:aspect-[1.414/1] sm:min-h-0 sm:border-[8px] sm:p-10 print:aspect-[1.414/1] print:h-auto print:min-h-0 print:w-full print:max-w-none print:border-[5px] print:shadow-none">
           <div className="absolute inset-[14px] border border-indigo/30 sm:inset-5" />
           <div className="absolute left-1/2 top-0 h-32 w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo/10 blur-2xl" />
           <div className="relative flex h-full flex-col items-center justify-between text-center">
@@ -110,18 +126,18 @@ export default function CertificatePage({
               <h2 className="mt-1 text-lg font-extrabold text-indigo sm:mt-2 sm:text-3xl">{certificate.track_name}</h2>
               <p className="mt-2 text-xs font-semibold text-slate-600 sm:text-sm">{certificate.cohort_title}</p>
             </div>
-            <div className="flex w-full items-end justify-between">
-              <div className="text-left">
+            <div className="flex w-full items-end justify-between gap-2">
+              <div className="min-w-0 text-left">
                 <p className="text-[8px] font-bold uppercase tracking-[0.16em] text-slate-400 sm:text-[10px]">Completed</p>
                 <p className="mt-1 text-[10px] font-bold text-navy sm:text-sm">{completionDate}</p>
               </div>
-              <div className="relative grid h-16 w-16 place-items-center rounded-full border-4 border-amber-300 bg-amber-100 text-amber-700 shadow-sm sm:h-24 sm:w-24">
+              <div className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full border-4 border-amber-300 bg-amber-100 text-amber-700 shadow-sm sm:h-24 sm:w-24">
                 <div className="absolute inset-1.5 rounded-full border border-amber-400" />
                 <Award size={24} className="sm:h-10 sm:w-10" />
               </div>
-              <div className="text-right">
+              <div className="min-w-0 text-right">
                 <p className="text-[8px] font-bold uppercase tracking-[0.16em] text-slate-400 sm:text-[10px]">Credential ID</p>
-                <p className="mt-1 text-[9px] font-extrabold tracking-wider text-navy sm:text-sm">{certificate.certificate_code}</p>
+                <p className="mt-1 break-all text-[9px] font-extrabold tracking-wider text-navy sm:text-sm">{certificate.certificate_code}</p>
               </div>
             </div>
           </div>
